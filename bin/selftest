@@ -444,6 +444,51 @@ FIXTURE = [
                  'Records [D0102](../decisions/D0102-draft.md).\n'),
         'absent': ['E0103-log.md ('],
     },
+    {
+        'name': 'a node named by its bare id is reported as a lost edge',
+        'why': '419 bare ids in one working brain, none of them edges',
+        'path': 'knowledge-catalog/reference/E0104-bare.md',
+        'body': ('---\nid: E0104\ntype: evidence\ntitle: "x"\n'
+                 'description: "x"\ntimestamp: "2026-06-01"\ntags: []\nstatus: draft\n---\n\n'
+                 'Follows E0100. Mentioned again: E0100.\n'),
+        'want': ['E0104-bare.md: names E0100 without linking'],
+    },
+    {
+        'name': 'a bare id the node also links is not reported',
+        'why': 'one link per node is the edge; later mentions are prose',
+        'path': 'knowledge-catalog/reference/E0105-linked.md',
+        'body': ('---\nid: E0105\ntype: evidence\ntitle: "x"\n'
+                 'description: "Draws on E0100"\ntimestamp: "2026-06-01"\ntags: []\nstatus: draft\n---\n\n'
+                 'See [E0100](E0100-backtick.md); E0100 again.\n'),
+        'absent': ['E0105-linked.md: names'],
+    },
+    {
+        'name': 'an id named only in the description asks for a body link',
+        'why': 'frontmatter cannot hold a link, so relink cannot fix it',
+        'path': 'knowledge-catalog/reference/E0106-desc.md',
+        'body': ('---\nid: E0106\ntype: evidence\ntitle: "x"\n'
+                 'description: "Draws on E0100"\ntimestamp: "2026-06-01"\ntags: []\nstatus: draft\n---\n\n'
+                 'No ids here.\n'),
+        'want': ['E0106-desc.md: names E0100 only in its description'],
+    },
+    {
+        'name': 'a bare id of a newer node is not reported',
+        'why': 'linking it would break the direction rule',
+        'path': 'knowledge-catalog/reference/E0107-older.md',
+        'body': ('---\nid: E0107\ntype: evidence\ntitle: "x"\n'
+                 'description: "x"\ntimestamp: "2020-01-01"\ntags: []\nstatus: draft\n---\n\n'
+                 'Written before E0100 existed.\n'),
+        'absent': ['E0107-older.md: names'],
+    },
+    {
+        'name': 'ids in code, or of no node, are not reported',
+        'why': 'a literal is not a citation, and a dead id is not ours to guess',
+        'path': 'knowledge-catalog/reference/E0108-code.md',
+        'body': ('---\nid: E0108\ntype: evidence\ntitle: "x"\n'
+                 'description: "x"\ntimestamp: "2026-06-01"\ntags: []\nstatus: draft\n---\n\n'
+                 '```\nE0100\n```\nAs `E0100`, and D0999.\n'),
+        'absent': ['E0108-code.md: names'],
+    },
 ]
 
 
@@ -597,6 +642,13 @@ def fixture(brain, verbose):
     e101 = open(os.path.join(brain, 'knowledge-catalog/reference/E0101-dead.md')).read()
     check('relink converts a resolvable citation into a link', '](../decisions/D0102-draft.md)' in e100)
     check('relink leaves a dead citation alone', '`../decisions/D0999-nope.md`' in e101)
+    rd = lambda n: open(os.path.join(brain, 'knowledge-catalog/reference', n)).read()
+    e104 = rd('E0104-bare.md')
+    check('relink links the first bare mention of an id, once',
+          e104.count('[E0100](E0100-backtick.md)') == 1 and 'again: E0100.' in e104)
+    check('relink leaves a mention of a newer node alone', '[E0100]' not in rd('E0107-older.md'))
+    check('relink leaves ids in code and dead ids alone', '[E0' not in rd('E0108-code.md'))
+    check('relink does not touch frontmatter', 'description: "Draws on E0100"' in rd('E0106-desc.md'))
 
     # A plan blocker holds a task off the frontier.
     os.makedirs(os.path.join(brain, 'plans', 'probe'), exist_ok=True)

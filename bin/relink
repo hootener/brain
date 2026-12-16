@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn backticked citations of nodes into real links.
+"""Turn backticked citations of nodes, and bare ids in prose, into real links.
 
 Usage:
     brain/bin/relink --dry-run
@@ -35,6 +35,21 @@ and produced roughly three hundred findings of which most were noise.
 Also skipped: fenced code, template placeholders (`<slug>`, `*`), and anything
 that does not resolve — a dead citation is a finding for a person, not
 something to rewrite into a dead link.
+
+## Bare ids
+
+The same lost edge, written without a path: a task log that says "summary in
+E0038". One working brain held 419 of them across 71 nodes. The id alone is
+the citation here, so the rule is narrower than "link every id":
+
+- only in a typed node's body, never its frontmatter;
+- only the **first** mention of each id in a node, and only if the node does
+  not already link it — one edge per pair is what the graph needs;
+- only an id held by exactly one node, and never the node's own;
+- never in fenced code, a code span or an existing link;
+- never a mention of a newer node from one that is not a running record:
+  that link would trip the direction rule (D0002), so it is counted and left
+  for a person.
 """
 import argparse
 import os
@@ -44,6 +59,95 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SKIP_DIRS = {'.git', 'bin', 'node_modules', 'example', 'docs', 'hooks'}
 NODE_REF = re.compile(r'(?<!\])`([^`\n]*?(?:^|/)[GDPSTE]\d{4}-[^`\n]*?\.md)`')
+
+# Matches bin/lint: the dirs whose files are not nodes, and the names reserved
+# for indexes and logs.
+NODE_SKIP = {'bin', '.git', 'node_modules', 'work', 'skills', 'templates',
+             'docs', 'hooks', 'example', 'handoff', 'feedback'}
+RESERVED = {'index.md', 'log.md', 'howto.md', 'README.md', 'TODO.md', 'map.md',
+            'CLAUDE.md', 'INIT.md', 'config.md', 'facts.md'}
+LINK_RE = re.compile(r'\[[^\]]*\]\([^)\s]+\)')
+CODE_SPAN = re.compile(r'`[^`\n]*`')
+BARE_ID = re.compile(r'(?<![\w/\[.-])([GDPSTE]\d{4})(?![\w-])')
+FILE_ID = re.compile(r'^([GDPSTE]\d{4})-')
+FRONT = re.compile(r'^---\n(.*?)\n---\n?', re.S)
+
+
+def front(text):
+    """(fields we need, frontmatter text, body). Deliberately minimal."""
+    m = FRONT.match(text)
+    if not m:
+        return {}, '', text
+    fm = {}
+    for line in m.group(1).splitlines():
+        if ':' in line and not line.startswith(' '):
+            k, v = line.split(':', 1)
+            fm[k.strip()] = v.strip().strip('"\'')
+    return fm, text[:m.end()], text[m.end():]
+
+
+def node_table():
+    """id -> (rel path, timestamp, may cite newer) for every typed node."""
+    seen = {}
+    for here, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in NODE_SKIP]
+        for name in files:
+            m = FILE_ID.match(name)
+            if not m or not name.endswith('.md') or name in RESERVED:
+                continue
+            rel = os.path.relpath(os.path.join(here, name), ROOT)
+            fm, _, _ = front(open(os.path.join(ROOT, rel), encoding='utf-8').read())
+            if not fm.get('type'):
+                continue
+            seen.setdefault(m.group(1), []).append(
+                (rel, fm.get('timestamp', ''),
+                 fm.get('append_only', '').lower() == 'true' or fm.get('type') == 'task'))
+    return {i: v[0] for i, v in seen.items() if len(v) == 1}
+
+
+def link_bare_ids(rel, text, table):
+    """Link the first bare mention of each id. Returns (text, linked, held back)."""
+    fm, fm_text, body = front(text)
+    if not fm.get('type') or os.path.basename(rel) in RESERVED:
+        return text, 0, 0
+    m = FILE_ID.match(os.path.basename(rel))
+    own = m.group(1) if m else None
+    when = fm.get('timestamp', '')
+    may_cite_newer = fm.get('append_only', '').lower() == 'true' or fm.get('type') == 'task'
+    here = os.path.dirname(rel)
+    already = {os.path.normpath(os.path.join(here, t.group(0).split('](', 1)[1][:-1].split('#')[0]))
+               for t in LINK_RE.finditer(body)}
+    done, held = set(), set()
+
+    def swap(mm):
+        i = mm.group(1)
+        if i == own or i in done or i not in table:
+            return mm.group(0)
+        target, t_when, _ = table[i]
+        if target in already:
+            return mm.group(0)
+        if not may_cite_newer and when and t_when and t_when > when:
+            held.add(i)
+            return mm.group(0)
+        done.add(i)
+        return f'[{i}]({os.path.relpath(target, here)})'
+
+    out, fenced = [], False
+    for line in body.split('\n'):
+        if line.strip().startswith('```'):
+            fenced = not fenced
+        if fenced or line.strip().startswith('```'):
+            out.append(line)
+            continue
+        # Rewrite only the stretches between links and code spans.
+        parts, last = [], 0
+        for k in re.finditer(LINK_RE.pattern + '|' + CODE_SPAN.pattern, line):
+            parts.append(BARE_ID.sub(swap, line[last:k.start()]))
+            parts.append(k.group(0))
+            last = k.end()
+        parts.append(BARE_ID.sub(swap, line[last:]))
+        out.append(''.join(parts))
+    return fm_text + '\n'.join(out), len(done), len(held - done)
 
 
 def label(target):
@@ -83,13 +187,14 @@ def convert(path, text, dry):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Backticked node citations become links.')
+    ap = argparse.ArgumentParser(description='Backticked node citations and bare ids become links.')
     ap.add_argument('subtree', nargs='?', default='.')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
     base = os.path.join(ROOT, args.subtree)
-    total, touched = 0, []
+    total, touched, held = 0, [], 0
+    table = node_table()
 
     for here, dirs, files in os.walk(base):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
@@ -100,14 +205,21 @@ def main():
             rel = os.path.relpath(full, ROOT)
             text = open(full, encoding='utf-8').read()
             new, n = convert(rel, text, args.dry_run)
+            if not set(os.path.normpath(rel).split(os.sep)[:-1]) & NODE_SKIP:
+                new, b, h = link_bare_ids(rel, new, table)
+                n += b
+                held += h
             if n:
                 total += n
                 touched.append((rel, n))
                 if not args.dry_run:
                     open(full, 'w', encoding='utf-8').write(new)
 
+    if held:
+        print(f'  Left {held} mention(s) of a newer node unlinked: linking would break '
+              f'the direction rule (D0002). `bin/lint` does not report these.\n')
     if not total:
-        print('No backticked node citations to convert.')
+        print('No node citations to convert.')
         return 0
 
     for rel, n in sorted(touched, key=lambda t: -t[1]):
