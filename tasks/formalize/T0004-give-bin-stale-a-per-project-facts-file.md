@@ -44,7 +44,7 @@ three; `bin/lint` passed and this tool reported *"Nothing contradicts the
 repository"*, because `pages` was not a noun it could be taught. Verified by
 reproducing exactly that: **"says 2 pages; there are 3"**, exit 1.
 
-This is the narrow case where D0005's correction can be partly undone. An
+This is the narrow case where [D0005](../../knowledge-catalog/decisions/D0005-intent-layer-wiring.md)'s correction can be partly undone. An
 `invariant:` is surfaceable, not checkable — except a **countable** one
 measured against a number the project can produce on demand. That is the only
 class of invariant a machine can verify, and claiming more would be the

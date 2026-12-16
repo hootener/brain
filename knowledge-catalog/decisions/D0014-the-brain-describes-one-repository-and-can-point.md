@@ -47,7 +47,7 @@ existed**, so a complete record reasonably read as a landed change.
 
 A node describing an external artifact carries the limit in its own prose: what
 it claims, as of when, and that nothing verifies it is still true. That is the
-same discipline D0005 was corrected into — `invariant:` is *surfaceable*, not
+same discipline [D0005](D0005-intent-layer-wiring.md) was corrected into — `invariant:` is *surfaceable*, not
 checkable — applied one boundary further out.
 
 # Alternatives
@@ -64,7 +64,7 @@ already paid for twice** — the `example/` failures an adopter watched for two
 rounds and stopped reading, and `bin/unread` on a field a brain had kept
 deliberately. Paths under `~/` are also machine-specific, so the artifact is
 visible to one person and the node is committed for everybody. And it is
-ceremony, which D0012 measured as the dominant cost of using this at all.
+ceremony, which [D0012](D0012-capture-is-separate-from-classification-and-capture-wins.md) measured as the dominant cost of using this at all.
 
 One failure, once, does not buy a standing obligation. If external artifacts
 ever become a *first-class subject* — a brain whose main concern is agent

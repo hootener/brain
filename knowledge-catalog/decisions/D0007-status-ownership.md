@@ -60,7 +60,7 @@ forward and sorts every node into reconciled (silent), determinable (batched
 into one confirmation) and undeterminable. On the last, **the question must
 carry what was checked**: *"two of three criteria are verifiably met; the
 third, failures surface in the operator log, I cannot verify — no test and no
-log call"* is answerable in seconds, where *"I cannot tell if T0005 is
+log call"* is answerable in seconds, where *"I cannot tell if [T0005](../../tasks/formalize/T0005-add-bin-selftest-adopt-into-a-throwaway-host.md) is
 complete"* merely hands the work back. Same discipline as `/grill-change`
 citing a path.
 

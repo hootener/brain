@@ -115,7 +115,7 @@ Three gaps that the adoption exposed and that remain open:
    is done"*. The seven-value enum keeps none of that, so an
    `imported_status:` field was invented mid-port to avoid losing it.
 3. **Retroactive intent has no path.** 20 of 21 decisions and 6 of 6 tasks
-   have no lineage to a goal, which is true and worth knowing. But D0002
+   have no lineage to a goal, which is true and worth knowing. But [D0002](../decisions/D0002-four-categories.md)
    forbids an older node citing a newer one, so a goal articulated today can
    never be named by the work that was in fact serving it. The brain can
    *detect* missing intent and offers no way to supply it after the fact.
@@ -267,7 +267,7 @@ rule was "the plan carrying `serves:`". It discriminated nothing, because
 brain every plan has it. A field cannot be both mandatory and a discriminator,
 and the two tools had been built against each other without either noticing.
 The round before that it was "the lowest id", and ids are allocated at
-migration in whatever order the importer walked, which D0003 makes permanent.
+migration in whatever order the importer walked, which [D0003](../decisions/D0003-identifiers.md) makes permanent.
 
 The lesson is not about plans. **Each of the three rules inferred the answer
 from a convention, and the convention is the thing that varies between
@@ -579,7 +579,7 @@ cannot fire on a brain that had no `bin/update` to be stale.
 ### Two findings
 
 **`bin/constraints` was silent about what it suppressed.** The consulting adopter owns every id
-the template ships invariants for — D0002, D0003, D0005, D0007 through D0011 —
+the template ships invariants for — D0002, D0003, [D0005](../decisions/D0005-intent-layer-wiring.md), [D0007](../decisions/D0007-status-ownership.md) through D0011 —
 so precedence put its own nodes first, which is correct. But it reported *"no
 decision declares that it governs these paths"* and never mentioned that an
 upstream invariant existed and had been set aside. **Correct answer, wrong
@@ -678,7 +678,7 @@ finding in this record, and it had sat unaddressed because it is not a bug —
 nothing was broken, the brain simply charged for a decision at the worst
 possible moment and gave nothing back at the time it was paid.
 
-Two tools, and a decision (D0012) saying why they are separate.
+Two tools, and a decision ([D0012](../decisions/D0012-capture-is-separate-from-classification-and-capture-wins.md)) saying why they are separate.
 
 **`bin/note` takes a capture with no type.** One command, dated entry, no
 folder, no id, no required headings. The claim is measured rather than
@@ -827,7 +827,7 @@ time.
 So the risk D0012 was written to worry about — prose piling up unclassified —
 is not the risk that materialised. There was no backlog, and the tool did not
 invent one. The real exposure is **a correctly captured, correctly classified
-finding whose target lives where the brain cannot look.** That is now T0011,
+finding whose target lives where the brain cannot look.** That is now [T0011](../../tasks/formalize/T0011-decide-what-the-brain-owes-an-artifact-outside.md),
 and the decision it needs is whether cross-boundary artifacts are in scope at
 all — the honest alternative being that the brain describes one repository and
 says so, rather than leaving the gap as an accident of what the tools happen to
@@ -842,7 +842,7 @@ the round as a win.
 
 ## Round 15 — the vocabulary was never in the file
 
-G0001's third signal — *an agent given only `CLAUDE.md` places a new node in
+[G0001](../goals/G0001-a-brain-others-can-adopt.md)'s third signal — *an agent given only `CLAUDE.md` places a new node in
 the right category and reaches for the right skill* — was unmet, and asking
 what more could be done produced a measurement rather than a guess.
 
@@ -932,7 +932,7 @@ D0005 called `invariant:` a *machine-readable* claim. That was an overclaim and
 it cost somebody a false decision on their first day. It is **surfaceable, not
 checkable** — a tool can put it in front of you; nobody has verified it — and
 both the decision and `bin/constraints` now say so. The one mechanisable case
-is a countable invariant measured against a per-project fact, which is T0004:
+is a countable invariant measured against a per-project fact, which is [T0004](../../tasks/formalize/T0004-give-bin-stale-a-per-project-facts-file.md):
 speculative when written, now with a cost attached.
 
 **`bin/utterances --repeated` ranked a teammate agent's idle JSON as the
@@ -962,7 +962,7 @@ sentence, leave it `draft`. A draft goal terminates a lineage honestly and
 `lint` counts drafts on every run, so it cannot be quietly forgotten.
 
 And **the first session cannot finish a task.** Skills load at session start
-(D0010), so the session that installs the brain has no `/spec-review`, which
+([D0010](../decisions/D0010-init-is-a-document.md)), so the session that installs the brain has no `/spec-review`, which
 owns `Testing → Complete`. Work done in the first session parks at `Testing`
 however complete it is. Reported as a defect; it is a consequence of D0010, and
 the fix is saying so in advance rather than letting somebody set `Complete` by
@@ -1088,7 +1088,7 @@ paragraph.
 Several rounds ago the type counts were measured and a recommendation made —
 drop `spec`, mark Approach optional — and then nothing was written down. The
 evidence lived in a conversation, which is the exact failure D0001 exists to
-prevent, in the project that exists to prevent it. D0013 now holds it.
+prevent, in the project that exists to prevent it. [D0013](../decisions/D0013-approach-is-optional-and-three-types-carry-the.md) now holds it.
 
 Re-measured across five brains rather than recalled, which changed one number
 and the conclusion:
@@ -1110,7 +1110,7 @@ a table.
 I had recommended deleting `spec` on a count of four nodes in 235. **That does
 not survive contact with the cost.** Deleting it means a migration imposed on
 two brains that did nothing wrong, removing or repointing `/to-spec`, and
-editing D0006, which distinguishes code review from spec review — to save one
+editing [D0006](../decisions/D0006-review-split.md), which distinguishes code review from spec review — to save one
 line in a seven-question ladder where `spec` is already question six.
 
 **Rarity is not uselessness, and a count table makes the two easy to confuse.**
@@ -1178,7 +1178,7 @@ adopters use it today. Verified on a fixture with a real file outside the brain
 and then a missing one, rather than read out of the code.
 
 So the question was never *can the record point outside itself*. It was **what
-the record is entitled to claim about what it points at** — and D0014 answers:
+the record is entitled to claim about what it points at** — and [D0014](../decisions/D0014-the-brain-describes-one-repository-and-can-point.md) answers:
 that the file is there, and nothing more.
 
 ### Why the tripwire lost
@@ -1225,7 +1225,7 @@ was that the question was *partly unanswerable* — **you cannot fail at a goal
 you never stated.** That is D0001's own target, sitting in the goal layer of
 the project built to prevent it.
 
-G0002 exists now, and it is written with numbers that already exist rather than
+[G0002](../goals/G0002-the-brain-returns-more-than-it-costs-to.md) exists now, and it is written with numbers that already exist rather than
 aspirations: ceremony under 10% against the 15–25% measured before `bin/note`
 and the ~5% after; a tool the operator reaches for unprompted, with the
 explicit corollary that **a tool nobody reaches for is a cost, not a feature**
@@ -1239,7 +1239,7 @@ It also carries what would disprove it: an adopter who keeps the record
 faithfully for a quarter and cannot name a mistake it prevented. Untested,
 because every corpus here is younger than the question.
 
-**And T0002 sat at `Ready for Development` on the claimable frontier while
+**And [T0002](../../tasks/formalize/T0002-add-owner-and-mine-to-bin-status-and.md) sat at `Ready for Development` on the claimable frontier while
 three separate conversations decided against building it.** Any agent running
 `bin/status` would have picked up work already abandoned. The brain has the
 mechanism — `wontfix`, which `bin/status` honours — and the reasoning belongs
@@ -1309,7 +1309,7 @@ for it. That ordering is worth keeping.
 
 ## Round 24 — the frontier is empty
 
-T0003 was the last task on the claimable frontier: group the graph legend by
+[T0003](../../tasks/formalize/T0003-group-the-graph-legend-by-category-and-show.md) was the last task on the claimable frontier: group the graph legend by
 the four categories, and put ids in node labels so a node seen in the picture
 can be quoted without opening it.
 

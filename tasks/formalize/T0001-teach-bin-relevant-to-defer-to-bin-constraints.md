@@ -39,7 +39,7 @@ Retire the backstop once enough decisions declare `constrains:`.
 Not retired, narrowed, and the distinction is the whole design. "Retire the
 backstop once enough decisions declare `constrains:`" assumes a threshold, and
 a threshold would be an inference about a corpus this tool cannot see — one
-adopter has 11 of 12 declaring, another 1 of 23. D0011 applies.
+adopter has 11 of 12 declaring, another 1 of 23. [D0011](../../knowledge-catalog/decisions/D0011-a-change-that-reads-the-adopter-s-corpus.md) applies.
 
 So it asks the question per decision instead. A decision is reachable three
 ways: this search matched it, it declares `constrains:` and `bin/constraints`

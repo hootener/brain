@@ -43,13 +43,13 @@ The question to settle, in order:
    check that cannot fail is worse than no check — this record has paid for
    that lesson more than once.
 3. **What does it cost to be wrong?** An external target that has silently
-   drifted is exactly the stale-but-confident note D0001 exists to prevent,
+   drifted is exactly the stale-but-confident note [D0001](../../knowledge-catalog/decisions/D0001-claims-must-be-checkable.md) exists to prevent,
    and it is less visible than any in-repo version of the same thing.
 
 # Acceptance criteria
 
 - [x] A decision node states whether artifacts outside the repository are in
-      scope, with the reasoning and the rejected alternative — D0014
+      scope, with the reasoning and the rejected alternative — [D0014](../../knowledge-catalog/decisions/D0014-the-brain-describes-one-repository-and-can-point.md)
 - [x] If in scope, the mechanism names which tool reads the field, and what
       that tool can and cannot verify about a path it does not own —
       `resource:`, read by `lint`, `ancestry` and `graph-build`, verifying
@@ -67,7 +67,7 @@ The question to settle, in order:
 ## 2026-11-10 — opened
 
 From the solo research brain's note round. Their framing, which is the reason this is a
-task rather than a line in E0001: *"capture wasn't the failure"* — and the
+task rather than a line in [E0001](../../knowledge-catalog/reference/E0001-brain-in-practice.md): *"capture wasn't the failure"* — and the
 cross-boundary gap *"is a better target than the backlog ever would have
 been."*
 
