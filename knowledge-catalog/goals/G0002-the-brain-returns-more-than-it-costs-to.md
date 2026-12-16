@@ -23,7 +23,7 @@ whether it was worth installing. Asked directly whether the brain is worth
 using, the honest answer was that the question was partly unanswerable,
 because **you cannot fail at a goal you never stated.**
 
-That is the failure D0001 exists to prevent, sitting in the goal layer of the
+That is the failure [D0001](../decisions/D0001-claims-must-be-checkable.md) exists to prevent, sitting in the goal layer of the
 project built to prevent it, for five months.
 
 Adoption is now broadly met and value is not measured. One adopter said

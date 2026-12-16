@@ -61,7 +61,7 @@ settle most cases. `bin/note --review` lists what has not been promoted.
 line that never becomes a node still did its job the day it was written. The
 review list is a menu, not a queue.
 
-**Neither tool reads your text to guess.** D0011 holds: a tool inferring what
+**Neither tool reads your text to guess.** [D0011](D0011-a-change-that-reads-the-adopter-s-corpus.md) holds: a tool inferring what
 the adopter's content means is the failure class behind every semantic defect
 found so far, and here the stakes invert — **a wrong type is worse than no
 type, because a typed node looks decided.** You answer the questions; the tool

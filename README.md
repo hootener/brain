@@ -373,7 +373,7 @@ bin/ancestry <id> --forward    # walk on to what that intent asked for
 bin/reconcile [initiative]     # task status against the repository
 bin/new <type> "<title>"       # allocate an id and scaffold the node
 bin/renumber <old> <new>       # the one sanctioned reason to change an id
-bin/relink                     # backticked citations of nodes become real links
+bin/relink                     # backticked citations and bare ids of nodes become real links
 bin/handoff <init> --for <who> # a self-contained HTML page for someone outside
 bin/stale                      # countable claims that no longer match the files
 bin/unread                     # frontmatter the record carries that no tool reads

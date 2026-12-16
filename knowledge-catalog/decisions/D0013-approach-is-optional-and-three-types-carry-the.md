@@ -61,7 +61,7 @@ earlier recommendation and is the part worth recording.
 **Delete `spec`.** I proposed this from the count — 4 nodes across 235 — and it
 does not survive contact with the cost. Deletion means a migration imposed on
 the two brains that have one, the removal or repointing of `/to-spec`, and an
-edit to D0006, which distinguishes code review from spec review. The saving is
+edit to [D0006](D0006-review-split.md), which distinguishes code review from spec review. The saving is
 one line in a seven-question ladder where `spec` is already question six, so it
 costs a reader almost nothing to skip.
 

@@ -95,7 +95,7 @@ instrument there is.
 So the word is **surfaceable**. `invariant:` means a tool can put the claim in
 front of you when you touch the paths it governs; it does not mean anybody has
 checked it. Calling it machine-readable invites exactly the belief that it has
-been — the stale-but-confident note D0001 exists to prevent, written into the
+been — the stale-but-confident note [D0001](D0001-claims-must-be-checkable.md) exists to prevent, written into the
 field that was supposed to prevent it.
 
 The one case that could be mechanised is a *countable* invariant measured

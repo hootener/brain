@@ -117,7 +117,7 @@ allocation, so this is the same mechanical job; or the docs stop promising it an
 indexes are hand-maintained.
 
 **Related lint gap**: nothing flags a node absent from its folder index. That is a
-natural rule and exactly the silent drift D0001 exists to catch — an index that
+natural rule and exactly the silent drift [D0001](../decisions/D0001-claims-must-be-checkable.md) exists to catch — an index that
 confidently says "none yet" is a stale note, which the README argues is worse than no
 note at all.
 
@@ -296,7 +296,7 @@ the signal meaningful. Low priority.
 
 - **The `adopt` / `INIT.md` split.** Obviously right in practice: I could confirm the
   install was mechanically sound before making a single judgment call, and the two failed
-  in different ways as D0004 predicts.
+  in different ways as [D0004](../decisions/D0004-placement-and-install.md) predicts.
 
 - **`move_example`'s "node files, never whole directories" comment.** I would have made
   that exact mistake, and the comment explains the consequence (a missing index, a

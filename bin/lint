@@ -337,6 +337,73 @@ def check_node_refs(rel, body, every_file):
                                 f'checks it')
 
 
+# A bare id in prose — `E0036` — as opposed to a path (`E0036-x.md`), a link's
+# text (`[E0036](...)`) or a word that merely contains one.
+BARE_ID = re.compile(r'(?<![\w/\[.-])([GDPSTE]\d{4})(?![\w-])')
+CODE_SPAN = re.compile(r'`[^`\n]*`')
+FILE_ID = re.compile(r'^([GDPSTE]\d{4})-')
+
+
+def bare_ids(text):
+    """Ids named in prose: links, code spans and fenced code removed first."""
+    found, fenced = [], False
+    for line in text.split('\n'):
+        if line.strip().startswith('```'):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        line = CODE_SPAN.sub('', LINK_RE.sub('', line))
+        found += BARE_ID.findall(line)
+    return found
+
+
+def check_bare_ids(mentions):
+    """A node named by its bare id is a lost edge, like one cited in backticks.
+
+    Found on a working brain: 419 bare ids across 71 of its nodes, and a task
+    whose description said which literature review it drew on while the graph
+    showed the two as unrelated. Prose that says `E0036` reads as a citation to
+    a person and is invisible to `graph-build`, `ancestry` and this linter.
+
+    One link per node per id is enough: a task log naming the same evidence in
+    five entries needs it linked once, not five times. The description is
+    frontmatter and cannot carry a link, so an id named only there needs one
+    added in the body.
+
+    Not reported: ids that resolve to no node (a dead or a foreign id is not
+    ours to guess at), ids held by more than one file (`bin/renumber` first),
+    a node naming itself, and a mention of a *newer* node from one that is not
+    a running record — linking it would trip the direction rule (D0002), so
+    that is a question for a person, not a link to add.
+    """
+    owners = {}
+    for rel in mentions:
+        m = FILE_ID.match(os.path.basename(rel))
+        if m:
+            owners.setdefault(m.group(1), []).append(rel)
+    for rel, (when, append_only, desc_ids, body_ids, linked) in sorted(mentions.items()):
+        own = FILE_ID.match(os.path.basename(rel))
+        own = own.group(1) if own else None
+        in_body, desc_only = [], []
+        for i in dict.fromkeys(body_ids + desc_ids):
+            if i == own or len(owners.get(i, [])) != 1:
+                continue
+            target = owners[i][0]
+            if target in linked:
+                continue
+            t_when = mentions[target][0]
+            if not append_only and when and t_when and t_when > when:
+                continue
+            (in_body if i in body_ids else desc_only).append(i)
+        if in_body:
+            warnings.append(f'{rel}: names {", ".join(in_body)} without linking — a bare '
+                            f'id is not an edge (`bin/relink` links the first mention)')
+        if desc_only:
+            warnings.append(f'{rel}: names {", ".join(desc_only)} only in its description, '
+                            f'which cannot hold a link — link it once in the body')
+
+
 def check_links(rel, body, every_file):
     base = os.path.dirname(rel)
     for m in LINK_RE.finditer(body):
@@ -682,7 +749,7 @@ def main():
                 p = os.path.join(dirpath, f)
                 files[os.path.relpath(p, ROOT)] = p
 
-    seen_ids, nodes, statuses = {}, {}, {}
+    seen_ids, nodes, statuses, mentions = {}, {}, {}, {}
 
     for rel, path in sorted(files.items()):
         name = os.path.basename(rel)
@@ -748,6 +815,16 @@ def main():
                               str(fm.get('append_only', '')).lower() == 'true'
                               or fm.get('type') in ALWAYS_APPEND_ONLY)
 
+            desc = fm.get('description') or ''
+            desc = ' '.join(desc) if isinstance(desc, list) else str(desc)
+            linked = {os.path.normpath(os.path.join(os.path.dirname(rel), t.split('#')[0]))
+                      for t in (m.group(1) for m in LINK_RE.finditer(body))
+                      if t.endswith('.md') or '.md#' in t}
+            mentions[rel] = (str(fm.get('timestamp') or ''),
+                             str(fm.get('append_only', '')).lower() == 'true'
+                             or fm.get('type') in ALWAYS_APPEND_ONLY,
+                             bare_ids(desc), bare_ids(body), linked)
+
         check_yaml_hazards(rel, raw)
         check_links(rel, body, files)
         check_node_refs(rel, body, files)
@@ -763,6 +840,7 @@ def main():
                         f'and not yet vouched for ({shown})')
 
     check_direction(nodes)
+    check_bare_ids(mentions)
     check_graph_is_current(files, warnings)
     check_indexes(files)
 
